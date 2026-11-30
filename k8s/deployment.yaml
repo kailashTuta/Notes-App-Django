@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: django-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: django-app
+  template:
+    metadata:
+      labels:
+        app: django-app
+    spec:
+      containers:
+        - name: django-app
+          image: kailashtuta/notes-app-django:latest
+          imagePullPolicy: Always
+          command:
+            - sh
+            - -c
+            - python manage.py migrate --noinput && gunicorn notesapp.wsgi:application --bind 0.0.0.0:8000
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DB_NAME
+              value: test_db
+            - name: DB_USER
+              value: root
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notes-app-secrets
+                  key: mysql-root-password
+            - name: DB_HOST
+              value: mysql
+            - name: DB_PORT
+              value: "3306"
